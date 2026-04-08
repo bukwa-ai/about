@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bukwa — Learn Languages Through Stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f1e8;
+    --bg-alt: #ebe6d8;
+    --paper: #fbf8f0;
+    --ink: #0f0f0f;
+    --ink-soft: #3d3d3d;
+    --ink-mute: #5e5e5e;
+    --card: #ffffff;
+    --line: #1a1a1a;
+    --line-soft: rgba(15,15,15,0.12);
+    --radius: 16px;
+    --radius-lg: 24px;
+    --shadow: 0 1px 0 rgba(15,15,15,0.06), 0 12px 32px -16px rgba(15,15,15,0.18);
+    --ease: cubic-bezier(.2,.7,.3,1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    font-size: 17px;
+    padding-top: 72px;
+  }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  h1, h2, h3, .serif {
+    font-family: "Fraunces", "Noto Serif JP", "Noto Serif SC", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  :lang(ja) body { font-family: "Noto Sans JP", "Inter", sans-serif; }
+  :lang(zh) body { font-family: "Noto Sans SC", "Inter", sans-serif; }
+  :lang(ja) h1, :lang(ja) h2, :lang(ja) h3, :lang(ja) .serif { font-family: "Noto Serif JP", serif; }
+  :lang(zh) h1, :lang(zh) h2, :lang(zh) h3, :lang(zh) .serif { font-family: "Noto Serif SC", serif; }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* Nav */
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: rgba(245,241,232,0.72);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+  }
+  .nav-inner {
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Fraunces", serif;
+    font-size: 22px;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+  .lang-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 9px 34px 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='none' stroke='%230f0f0f' stroke-width='1.5' stroke-linecap='round' d='M1 1l5 5 5-5'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    transition: background-color .2s var(--ease);
+  }
+  .lang-select:hover { background-color: var(--bg-alt); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .btn:hover { background: var(--bg); color: var(--ink); box-shadow: var(--shadow); }
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn-outline:hover { background: var(--ink); color: var(--bg); }
+  .btn-lg { padding: 15px 30px; font-size: 16px; }
+
+  /* Hero */
+  .hero {
+    max-width: 880px;
+    margin: 32px auto 0;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .hero-logo {
+    width: 128px;
+    height: 128px;
+    border-radius: 28px;
+    margin: 0 auto 28px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.05;
+    margin: 0 0 22px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 500;
+  }
+  .hero p {
+    color: var(--ink-soft);
+    font-size: 19px;
+    margin: 0 auto 36px;
+    max-width: 620px;
+    line-height: 1.55;
+  }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* Screenshots */
+  .screens {
+    max-width: 1120px;
+    margin: 88px auto 24px;
+    padding: 0 24px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .screens img {
+    width: 240px;
+    border-radius: 36px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    transition: transform .4s var(--ease);
+  }
+  .screens img.center {
+    transform: translateY(-32px) scale(1.04);
+    width: 260px;
+  }
+  .screens img:hover { transform: translateY(-40px); }
+  .screens img.center:hover { transform: translateY(-44px) scale(1.04); }
+
+  /* Sections */
+  section { padding: 96px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .section-title {
+    text-align: center;
+    font-size: clamp(32px, 4vw, 48px);
+    margin: 0 0 14px;
+    line-height: 1.1;
+  }
+  .section-sub {
+    text-align: center;
+    color: var(--ink-mute);
+    margin: 0 auto 64px;
+    font-size: 18px;
+    max-width: 560px;
+  }
+
+  /* Features grid */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+  }
+  .feature {
+    background: var(--paper);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 32px 26px;
+    transition: border-color .25s var(--ease), background-color .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .feature:hover {
+    border-color: var(--line);
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .feature-icon {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    background: var(--bg);
+  }
+  .feature-icon svg { width: 24px; height: 24px; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .feature h3 { margin: 0 0 8px; font-size: 20px; }
+  .feature p { margin: 0; color: var(--ink-mute); font-size: 15px; line-height: 1.55; }
+
+  /* Split sections */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .split.reverse > :first-child { order: 2; }
+  .split img {
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    border-radius: 36px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  .split h2 { font-size: clamp(28px, 3.4vw, 42px); margin: 0 0 20px; line-height: 1.1; }
+  .split p { color: var(--ink-soft); font-size: 17px; margin: 0 0 16px; line-height: 1.6; }
+
+  /* FAQ */
+  .faq {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  details {
+    background: var(--paper);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 22px 26px;
+    transition: border-color .2s var(--ease), background-color .2s var(--ease);
+  }
+  details:hover { border-color: var(--line); }
+  details[open] { background: var(--card); border-color: var(--line); }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 17px;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-family: "Fraunces", serif;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: "";
+    width: 14px; height: 14px; flex-shrink: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path fill='none' stroke='%230f0f0f' stroke-width='1.6' stroke-linecap='round' d='M7 1v12M1 7h12'/></svg>");
+    background-size: contain;
+    transition: transform .25s var(--ease);
+  }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 14px 0 0; color: var(--ink-mute); font-size: 15px; line-height: 1.6; }
+
+  /* CTA */
+  .cta {
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: var(--radius-lg);
+    padding: 80px 32px;
+    text-align: center;
+    max-width: 1120px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta h2 { font-size: clamp(30px, 4vw, 44px); margin: 0 0 14px; }
+  .cta p { color: rgba(245,241,232,0.7); margin: 0 0 32px; font-size: 18px; }
+  .cta .btn {
+    background: var(--bg);
+    color: var(--ink);
+    border-color: var(--bg);
+  }
+  .cta .btn:hover { background: transparent; color: var(--bg); }
+
+  /* Footer */
+  footer {
+    max-width: 1120px;
+    margin: 96px auto 0;
+    padding: 56px 24px 40px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    border-top: 1px solid var(--line-soft);
+  }
+  footer .brand { margin-bottom: 14px; }
+  footer h4 { margin: 0 0 16px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; font-family: "Inter", sans-serif; font-weight: 600; }
+  footer ul { list-style: none; padding: 0; margin: 0; }
+  footer li { margin-bottom: 10px; }
+  footer a { color: var(--ink-mute); text-decoration: none; font-size: 14px; transition: color .2s var(--ease); }
+  footer a:hover { color: var(--ink); }
+  .copy {
+    text-align: center;
+    color: var(--ink-mute);
+    font-size: 13px;
+    padding: 24px 24px 56px;
+  }
+
+  @media (max-width: 900px) {
+    .nav { padding: 12px 20px; }
+    .features { grid-template-columns: repeat(3, 1fr); }
+    .split { grid-template-columns: 1fr; gap: 40px; }
+    .split.reverse > :first-child { order: 0; }
+    footer { grid-template-columns: 1fr 1fr; }
+    section { padding: 64px 20px; }
+    .hero { margin-top: 24px; }
+    .screens { gap: 16px; }
+    .screens img { width: 200px; }
+    .screens img.center { width: 220px; transform: translateY(-20px) scale(1.03); }
+    .cta { padding: 56px 24px; border-radius: 20px; }
+  }
+  @media (max-width: 720px) {
+    .features { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .features { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr; gap: 28px; }
+    .nav .brand span { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e0e0e;
+      --bg-alt: #1a1a1a;
+      --paper: #161616;
+      --ink: #f3efe4;
+      --ink-soft: #d2cec2;
+      --ink-mute: #9a958a;
+      --card: #1c1c1c;
+      --line: #f3efe4;
+      --line-soft: rgba(243,239,228,0.14);
+    }
+    .nav { background: rgba(14,14,14,0.72); }
+    .lang-select {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='none' stroke='%23f3efe4' stroke-width='1.5' stroke-linecap='round' d='M1 1l5 5 5-5'/></svg>");
+    }
+    .cta { background: #1a1a1a; }
+    summary::after {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path fill='none' stroke='%23f3efe4' stroke-width='1.6' stroke-linecap='round' d='M7 1v12M1 7h12'/></svg>");
+    }
+    .cta p { color: var(--ink-soft); }
+  }
+</style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#"><img src="images/bukwa_logo.png" alt="Bukwa" /><span>Bukwa</span></a>
+      <div class="nav-right">
+        <select class="lang-select" id="langSelect"></select>
+        <a class="btn" href="https://apps.apple.com/us/app/learn-language-with-ai-stories/id6759536707" data-i18n="navDownload">Download</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <img class="hero-logo" src="images/bukwa_logo.png" alt="Bukwa" />
+    <h1 data-i18n="heroTitle">Learn Languages Through Stories</h1>
+    <p data-i18n="heroSubtitle">Personalized AI-generated stories built around your own vocabulary. Read, tap, and remember — at your level.</p>
+    <div class="hero-cta">
+      <a class="btn btn-lg" href="https://apps.apple.com/us/app/learn-language-with-ai-stories/id6759536707" data-i18n="heroCta1">Download App</a>
+      <a class="btn btn-lg btn-outline" href="#features" data-i18n="heroCta2">Learn More</a>
+    </div>
+  </header>
+
+  <div class="screens">
+    <img data-screen="screen_1.png" alt="" />
+    <img class="center" data-screen="screen_2.png" alt="" />
+    <img data-screen="screen_3.png" alt="" />
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2 class="section-title" data-i18n="featuresTitle">Why Bukwa</h2>
+      <p class="section-sub" data-i18n="featuresSub">Everything you need to read, learn, and remember a new language</p>
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <h3 data-i18n="f1Title">AI Stories</h3>
+          <p data-i18n="f1Text">Short, personalized stories generated for your level and interests.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg></div>
+          <h3 data-i18n="f2Title">Your Dictionary</h3>
+          <p data-i18n="f2Text">Build a personal word list and see your words used in real context.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+          <h3 data-i18n="f3Title">Spaced Repetition</h3>
+          <p data-i18n="f3Text">SM-2 algorithm schedules reviews when you’re about to forget.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 9h6M7 13h6M7 17h4"/><path d="M17 5l4 2v12l-4-2"/></svg></div>
+          <h3 data-i18n="f5Title">Flashcards</h3>
+          <p data-i18n="f5Text">Practice your vocabulary with quick, focused flashcard sessions.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div>
+          <h3 data-i18n="f4Title">34 Languages</h3>
+          <p data-i18n="f4Text">From Spanish to Japanese — pick any language and start reading.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <img data-screen="screen_story.png" alt="" />
+      <div>
+        <h2 data-i18n="s1Title">Read Stories Made for You</h2>
+        <p data-i18n="s1Text1">Every story is generated around the words you’re learning, at the CEFR level you choose. No more boring textbook drills.</p>
+        <p data-i18n="s1Text2">Tap any word in the text to see its translation and add it to your dictionary in one tap.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split reverse">
+      <img data-screen="screen_flashcards.png" alt="" />
+      <div>
+        <h2 data-i18n="s3Title">Practice with Flashcards</h2>
+        <p data-i18n="s3Text1">Quick, focused flashcard sessions help you drill the words you’re learning until they stick.</p>
+        <p data-i18n="s3Text2">Combined with spaced repetition, every session brings the right words at the right time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap split">
+      <img data-screen="screen_words.png" alt="" />
+      <div>
+        <h2 data-i18n="s2Title">Your Personal Word Library</h2>
+        <p data-i18n="s2Text1">Add words manually or generate a batch with AI. Your dictionary becomes the source for every new story.</p>
+        <p data-i18n="s2Text2">Spaced repetition reviews keep your vocabulary fresh with minimal effort.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 class="section-title" data-i18n="faqTitle">Frequently Asked Questions</h2>
+      <p class="section-sub" data-i18n="faqSub">Quick answers about Bukwa</p>
+      <div class="faq" id="faq"></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="cta">
+      <h2 data-i18n="ctaTitle">Start Reading in a New Language</h2>
+      <p data-i18n="ctaSub">Download Bukwa and turn your vocabulary into stories.</p>
+      <a class="btn btn-lg" href="https://apps.apple.com/us/app/learn-language-with-ai-stories/id6759536707" data-i18n="ctaBtn">Download on the App Store</a>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <a class="brand" href="#"><img src="images/bukwa_logo.png" alt="Bukwa" /><span>Bukwa</span></a>
+      <p style="color: var(--ink-soft); font-size: 14px; margin: 8px 0 0;" data-i18n="footerTagline">Learn languages through personalized AI stories.</p>
+    </div>
+    <div>
+      <h4 data-i18n="footerProduct">Product</h4>
+      <ul>
+        <li><a href="#features" data-i18n="footerFeatures">Features</a></li>
+        <li><a href="https://apps.apple.com/us/app/learn-language-with-ai-stories/id6759536707" data-i18n="footerDownload">Download</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-i18n="footerSupport">Support</h4>
+      <ul>
+        <li><a href="https://bukwa-ai.github.io/faq/" data-i18n="footerFAQ">FAQ</a></li>
+        <li><a href="mailto:bukwa.ai@icloud.com" data-i18n="footerContact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-i18n="footerLegal">Legal</h4>
+      <ul>
+        <li><a href="https://bukwa-ai.github.io/terms-of-service/" data-i18n="footerTerms">Terms</a></li>
+        <li><a href="https://bukwa-ai.github.io/privacy-policy/" data-i18n="footerPrivacy">Privacy</a></li>
+      </ul>
+    </div>
+  </footer>
+  <p class="copy" data-i18n="copy">Bukwa © 2026 · All rights reserved</p>
+
+<script>
+const FAQ_KEYS = ["what","how","level","dict","secure","price"];
+
+const LANGS = {
+  en: { name: "English",
+    navDownload: "Download", eyebrow: "AI Stories · 34 Languages",
+    heroTitle: "Learn Languages Through Stories",
+    heroSubtitle: "Personalized AI-generated stories built around your own vocabulary. Read, tap, and remember — at your level.",
+    heroCta1: "Download App", heroCta2: "Learn More",
+    featuresTitle: "Why Bukwa",
+    featuresSub: "Everything you need to read, learn, and remember a new language",
+    f1Title: "AI Stories", f1Text: "Short, personalized stories generated for your level and interests.",
+    f2Title: "Your Dictionary", f2Text: "Build a personal word list and see your words used in real context.",
+    f3Title: "Spaced Repetition", f3Text: "SM-2 algorithm schedules reviews when you’re about to forget.",
+    f4Title: "34 Languages", f4Text: "From Spanish to Japanese — pick any language and start reading.",
+    f5Title: "Flashcards", f5Text: "Practice your vocabulary with quick, focused flashcard sessions.",
+    s1Title: "Read Stories Made for You",
+    s1Text1: "Every story is generated around the words you’re learning, at the CEFR level you choose. No more boring textbook drills.",
+    s1Text2: "Tap any word in the text to see its translation and add it to your dictionary in one tap.",
+    s2Title: "Your Personal Word Library",
+    s2Text1: "Add words manually or generate a batch with AI. Your dictionary becomes the source for every new story.",
+    s2Text2: "Spaced repetition reviews keep your vocabulary fresh with minimal effort.",
+    s3Title: "Practice with Flashcards", s3Text1: "Quick, focused flashcard sessions help you drill the words you’re learning until they stick.", s3Text2: "Combined with spaced repetition, every session brings the right words at the right time.",
+    faqTitle: "Frequently Asked Questions", faqSub: "Quick answers about Bukwa",
+    ctaTitle: "Start Reading in a New Language", ctaSub: "Download Bukwa and turn your vocabulary into stories.",
+    ctaBtn: "Download on the App Store",
+    footerTagline: "Learn languages through personalized AI stories.",
+    footerProduct: "Product", footerFeatures: "Features", footerDownload: "Download",
+    footerSupport: "Support", footerFAQ: "FAQ", footerContact: "Contact",
+    footerLegal: "Legal", footerTerms: "Terms", footerPrivacy: "Privacy",
+    copy: "Bukwa © 2026 · All rights reserved",
+    faq: {
+      what: ["What is Bukwa?", "Bukwa is an iOS app that helps you learn languages through personalized AI-generated stories built around your own vocabulary."],
+      how: ["How does it work?", "Add words to your dictionary, choose a CEFR level, and Bukwa generates a short story that uses those words in natural context."],
+      level: ["Can I choose my language level?", "Yes — every story asks for a CEFR level (A1 to C2) and remembers your last choice. Pick any level for any story."],
+      dict: ["Can I use multiple dictionaries?", "Each story uses one dictionary at a time. Multi-dictionary support is on the roadmap."],
+      secure: ["Is my data secure?", "Account data is stored securely for authentication. Words and stories live on your device, with optional caching on our servers to speed things up. We never share personal data with third parties."],
+      price: ["How much does Bukwa cost?", "Bukwa is free to download. AI story generation and translations have generous limits, with optional plans for power users."]
+    }},
+  ua: { name: "Українська",
+    navDownload: "Завантажити", eyebrow: "ШІ-історії · 34 мови",
+    heroTitle: "Вивчайте мови через історії",
+    heroSubtitle: "Персоналізовані історії, згенеровані ШІ навколо вашого словника. Читайте, торкайтесь і запам’ятовуйте — на вашому рівні.",
+    heroCta1: "Завантажити", heroCta2: "Дізнатися більше",
+    featuresTitle: "Чому Bukwa",
+    featuresSub: "Все, що потрібно, щоб читати, вчити й запам’ятовувати нову мову",
+    f1Title: "Історії від ШІ", f1Text: "Короткі персоналізовані історії під ваш рівень та інтереси.",
+    f2Title: "Ваш словник", f2Text: "Створюйте власний список слів і бачте їх у живому контексті.",
+    f3Title: "Інтервальне повторення", f3Text: "Алгоритм SM-2 планує повторення саме тоді, коли ви ось-ось забудете.",
+    f4Title: "34 мови", f4Text: "Від іспанської до японської — оберіть будь-яку мову і починайте читати.",
+    f5Title: "Картки", f5Text: "Практикуйте словник у швидких сесіях із картками.",
+    s1Title: "Історії, створені для вас",
+    s1Text1: "Кожна історія створюється навколо слів, які ви вивчаєте, на обраному рівні CEFR. Жодних нудних вправ із підручника.",
+    s1Text2: "Торкніться слова в тексті, щоб побачити переклад і додати його в словник одним дотиком.",
+    s2Title: "Ваша персональна бібліотека слів",
+    s2Text1: "Додавайте слова вручну або генеруйте пачкою через ШІ. Ваш словник стає основою для кожної нової історії.",
+    s2Text2: "Інтервальні повторення підтримують лексику свіжою з мінімальними зусиллями.",
+    s3Title: "Тренуйтеся з картками", s3Text1: "Швидкі сфокусовані сесії з картками допомагають закріпити слова, які ви вивчаєте.", s3Text2: "Разом з інтервальним повторенням кожна сесія підкидає потрібні слова в потрібний час.",
+    faqTitle: "Часті запитання", faqSub: "Короткі відповіді про Bukwa",
+    ctaTitle: "Почніть читати новою мовою", ctaSub: "Завантажте Bukwa і перетворіть свій словник на історії.",
+    ctaBtn: "Завантажити в App Store",
+    footerTagline: "Вивчайте мови через персоналізовані ШІ-історії.",
+    footerProduct: "Продукт", footerFeatures: "Можливості", footerDownload: "Завантажити",
+    footerSupport: "Підтримка", footerFAQ: "FAQ", footerContact: "Контакти",
+    footerLegal: "Юридичне", footerTerms: "Умови", footerPrivacy: "Приватність",
+    copy: "Bukwa © 2026 · Усі права захищені",
+    faq: {
+      what: ["Що таке Bukwa?", "Bukwa — це iOS-додаток, який допомагає вивчати мови через персоналізовані історії, створені ШІ навколо вашого словника."],
+      how: ["Як це працює?", "Додайте слова в словник, оберіть рівень CEFR, і Bukwa згенерує коротку історію, яка природно вживає ці слова."],
+      level: ["Чи можна обрати рівень мови?", "Так — перед кожною історією Bukwa запитує рівень (A1–C2) і запам’ятовує останній вибір. Оберіть будь-який рівень для будь-якої історії."],
+      dict: ["Чи можна використати кілька словників?", "Одна історія використовує один словник. Підтримка кількох словників у планах."],
+      secure: ["Чи безпечні мої дані?", "Дані акаунта зберігаються безпечно для авторизації. Слова й історії на вашому пристрої, з опційним кешем на серверах для прискорення. Особисті дані не передаються третім особам."],
+      price: ["Скільки коштує Bukwa?", "Завантаження безкоштовне. Генерація історій і переклади мають щедрі ліміти, є опційні плани для активних користувачів."]
+    }},
+  cs: { name: "Čeština",
+    navDownload: "Stáhnout", eyebrow: "AI příběhy · 34 jazyků",
+    heroTitle: "Učte se jazyky pomocí příběhů",
+    heroSubtitle: "Personalizované AI příběhy postavené kolem vaší vlastní slovní zásoby. Čtěte, klepejte a pamatujte si — na vaší úrovni.",
+    heroCta1: "Stáhnout aplikaci", heroCta2: "Dozvědět se více",
+    featuresTitle: "Proč Bukwa",
+    featuresSub: "Vše, co potřebujete ke čtení, učení a zapamatování nového jazyka",
+    f1Title: "AI příběhy", f1Text: "Krátké personalizované příběhy generované pro vaši úroveň a zájmy.",
+    f2Title: "Váš slovník", f2Text: "Vytvořte si osobní seznam slov a uvidíte je v reálném kontextu.",
+    f3Title: "Opakování s rozestupy", f3Text: "Algoritmus SM-2 plánuje opakování přesně, když začínáte zapomínat.",
+    f4Title: "34 jazyků", f4Text: "Od španělštiny po japonštinu — vyberte si libovolný jazyk a začněte číst.",
+    f5Title: "Kartičky", f5Text: "Procvičujte slovní zásobu rychlými soustředěnými sezeními s kartičkami.",
+    s1Title: "Příběhy stvořené pro vás",
+    s1Text1: "Každý příběh je generován kolem slov, která se učíte, na úrovni CEFR, kterou si vyberete.",
+    s1Text2: "Klepněte na slovo v textu pro překlad a přidání do slovníku jedním klepnutím.",
+    s2Title: "Vaše osobní knihovna slov",
+    s2Text1: "Přidávejte slova ručně nebo generujte hromadně pomocí AI. Váš slovník je zdrojem pro každý nový příběh.",
+    s2Text2: "Opakování s rozestupy udržuje vaši slovní zásobu svěží s minimem úsilí.",
+    s3Title: "Procvičujte s kartičkami", s3Text1: "Krátká soustředěná sezení s kartičkami pomáhají upevnit slova, která se učíte.", s3Text2: "Ve spojení s opakováním s rozestupy dostanete správná slova ve správný čas.",
+    faqTitle: "Často kladené otázky", faqSub: "Rychlé odpovědi o Bukwě",
+    ctaTitle: "Začněte číst v novém jazyce", ctaSub: "Stáhněte si Bukwu a proměňte slovník v příběhy.",
+    ctaBtn: "Stáhnout v App Store",
+    footerTagline: "Učte se jazyky pomocí personalizovaných AI příběhů.",
+    footerProduct: "Produkt", footerFeatures: "Funkce", footerDownload: "Stáhnout",
+    footerSupport: "Podpora", footerFAQ: "FAQ", footerContact: "Kontakt",
+    footerLegal: "Právní", footerTerms: "Podmínky", footerPrivacy: "Soukromí",
+    copy: "Bukwa © 2026 · Všechna práva vyhrazena",
+    faq: {
+      what: ["Co je Bukwa?", "Bukwa je iOS aplikace, která vám pomáhá učit se jazyky pomocí personalizovaných AI příběhů postavených kolem vaší slovní zásoby."],
+      how: ["Jak to funguje?", "Přidejte slova do slovníku, vyberte úroveň CEFR a Bukwa vygeneruje krátký příběh, který tato slova používá v přirozeném kontextu."],
+      level: ["Mohu si vybrat úroveň jazyka?", "Ano — každý příběh se ptá na úroveň CEFR (A1–C2) a pamatuje si poslední volbu."],
+      dict: ["Mohu použít více slovníků?", "Každý příběh používá jeden slovník. Podpora více slovníků je v plánu."],
+      secure: ["Jsou moje data v bezpečí?", "Údaje účtu jsou bezpečně uloženy pro autentizaci. Slova a příběhy jsou na vašem zařízení, s volitelným cachováním na serverech pro zrychlení."],
+      price: ["Kolik Bukwa stojí?", "Bukwa je zdarma. Generování AI a překlady mají štědré limity s volitelnými plány pro náročné uživatele."]
+    }},
+  fr: { name: "Français",
+    navDownload: "Télécharger", eyebrow: "Histoires IA · 34 langues",
+    heroTitle: "Apprenez les langues à travers des histoires",
+    heroSubtitle: "Des histoires personnalisées générées par IA, construites autour de votre vocabulaire. Lisez, touchez, mémorisez — à votre niveau.",
+    heroCta1: "Télécharger l’app", heroCta2: "En savoir plus",
+    featuresTitle: "Pourquoi Bukwa",
+    featuresSub: "Tout ce qu’il faut pour lire, apprendre et retenir une nouvelle langue",
+    f1Title: "Histoires IA", f1Text: "Courtes histoires personnalisées générées pour votre niveau et vos centres d’intérêt.",
+    f2Title: "Votre dictionnaire", f2Text: "Constituez votre liste de mots et voyez-les utilisés en contexte réel.",
+    f3Title: "Répétition espacée", f3Text: "L’algorithme SM-2 planifie les révisions au bon moment.",
+    f4Title: "34 langues", f4Text: "De l’espagnol au japonais — choisissez votre langue et commencez.",
+    f5Title: "Cartes mémo", f5Text: "Révisez votre vocabulaire avec des sessions de cartes rapides et ciblées.",
+    s1Title: "Des histoires faites pour vous",
+    s1Text1: "Chaque histoire est générée autour des mots que vous apprenez, au niveau CEFR de votre choix.",
+    s1Text2: "Touchez un mot pour voir sa traduction et l’ajouter à votre dictionnaire.",
+    s2Title: "Votre bibliothèque personnelle de mots",
+    s2Text1: "Ajoutez des mots manuellement ou générez un lot avec l’IA. Votre dictionnaire alimente chaque nouvelle histoire.",
+    s2Text2: "La répétition espacée garde votre vocabulaire frais avec un effort minimal.",
+    s3Title: "Pratiquez avec des cartes mémo", s3Text1: "Des sessions courtes et ciblées vous aident à ancrer les mots que vous apprenez.", s3Text2: "Combiné à la répétition espacée, chaque session propose les bons mots au bon moment.",
+    faqTitle: "Questions fréquentes", faqSub: "Réponses rapides sur Bukwa",
+    ctaTitle: "Commencez à lire dans une nouvelle langue", ctaSub: "Téléchargez Bukwa et transformez votre vocabulaire en histoires.",
+    ctaBtn: "Télécharger sur l’App Store",
+    footerTagline: "Apprenez les langues grâce aux histoires personnalisées par IA.",
+    footerProduct: "Produit", footerFeatures: "Fonctions", footerDownload: "Télécharger",
+    footerSupport: "Support", footerFAQ: "FAQ", footerContact: "Contact",
+    footerLegal: "Légal", footerTerms: "Conditions", footerPrivacy: "Confidentialité",
+    copy: "Bukwa © 2026 · Tous droits réservés",
+    faq: {
+      what: ["Qu’est-ce que Bukwa ?", "Bukwa est une application iOS qui vous aide à apprendre les langues grâce à des histoires personnalisées générées par IA autour de votre vocabulaire."],
+      how: ["Comment ça marche ?", "Ajoutez des mots à votre dictionnaire, choisissez un niveau CEFR, et Bukwa génère une histoire utilisant ces mots en contexte naturel."],
+      level: ["Puis-je choisir mon niveau ?", "Oui — chaque histoire demande un niveau CEFR (A1 à C2) et retient votre dernier choix."],
+      dict: ["Puis-je utiliser plusieurs dictionnaires ?", "Chaque histoire utilise un dictionnaire. Le support multi-dictionnaires est prévu."],
+      secure: ["Mes données sont-elles sécurisées ?", "Les données de compte sont stockées en sécurité pour l’authentification. Mots et histoires restent sur votre appareil, avec un cache optionnel sur nos serveurs."],
+      price: ["Combien coûte Bukwa ?", "Bukwa est gratuit à télécharger. Les générations IA ont des limites généreuses, avec des forfaits optionnels."]
+    }},
+  de: { name: "Deutsch",
+    navDownload: "Herunterladen", eyebrow: "KI-Geschichten · 34 Sprachen",
+    heroTitle: "Sprachen lernen durch Geschichten",
+    heroSubtitle: "Personalisierte KI-Geschichten rund um Ihren eigenen Wortschatz. Lesen, antippen, merken — auf Ihrem Niveau.",
+    heroCta1: "App herunterladen", heroCta2: "Mehr erfahren",
+    featuresTitle: "Warum Bukwa",
+    featuresSub: "Alles, was Sie zum Lesen, Lernen und Merken brauchen",
+    f1Title: "KI-Geschichten", f1Text: "Kurze personalisierte Geschichten für Ihr Niveau und Ihre Interessen.",
+    f2Title: "Ihr Wörterbuch", f2Text: "Erstellen Sie Ihre Wortliste und sehen Sie Wörter im echten Kontext.",
+    f3Title: "Spaced Repetition", f3Text: "Der SM-2-Algorithmus plant Wiederholungen genau richtig.",
+    f4Title: "34 Sprachen", f4Text: "Von Spanisch bis Japanisch — wählen Sie Ihre Sprache.",
+    f5Title: "Karteikarten", f5Text: "Üben Sie Ihren Wortschatz mit schnellen, fokussierten Karteikarten-Sitzungen.",
+    s1Title: "Geschichten, die für Sie gemacht sind",
+    s1Text1: "Jede Geschichte wird um Ihre Lernwörter herum gebaut, im CEFR-Niveau Ihrer Wahl.",
+    s1Text2: "Tippen Sie auf ein Wort, um Übersetzung zu sehen und es zum Wörterbuch hinzuzufügen.",
+    s2Title: "Ihre persönliche Wortbibliothek",
+    s2Text1: "Wörter manuell hinzufügen oder per KI-Massenfunktion generieren. Ihr Wörterbuch ist die Quelle jeder Geschichte.",
+    s2Text2: "Spaced Repetition hält Ihren Wortschatz mit minimalem Aufwand frisch.",
+    s3Title: "Üben mit Karteikarten", s3Text1: "Kurze, fokussierte Karteikarten-Sitzungen helfen Ihnen, neue Wörter zu festigen.", s3Text2: "Kombiniert mit Spaced Repetition liefert jede Sitzung die richtigen Wörter zur richtigen Zeit.",
+    faqTitle: "Häufige Fragen", faqSub: "Schnelle Antworten zu Bukwa",
+    ctaTitle: "Lesen Sie in einer neuen Sprache", ctaSub: "Laden Sie Bukwa herunter und machen Sie aus Ihrem Wortschatz Geschichten.",
+    ctaBtn: "Im App Store laden",
+    footerTagline: "Sprachen lernen durch personalisierte KI-Geschichten.",
+    footerProduct: "Produkt", footerFeatures: "Funktionen", footerDownload: "Download",
+    footerSupport: "Support", footerFAQ: "FAQ", footerContact: "Kontakt",
+    footerLegal: "Rechtliches", footerTerms: "AGB", footerPrivacy: "Datenschutz",
+    copy: "Bukwa © 2026 · Alle Rechte vorbehalten",
+    faq: {
+      what: ["Was ist Bukwa?", "Bukwa ist eine iOS-App, die Ihnen hilft, Sprachen durch personalisierte KI-Geschichten rund um Ihren Wortschatz zu lernen."],
+      how: ["Wie funktioniert es?", "Fügen Sie Wörter hinzu, wählen Sie ein CEFR-Niveau, und Bukwa generiert eine kurze Geschichte, die diese Wörter natürlich verwendet."],
+      level: ["Kann ich mein Niveau wählen?", "Ja — jede Geschichte fragt nach dem CEFR-Niveau (A1–C2) und merkt sich Ihre letzte Wahl."],
+      dict: ["Kann ich mehrere Wörterbücher verwenden?", "Jede Geschichte nutzt ein Wörterbuch. Mehrfach-Wörterbuch ist geplant."],
+      secure: ["Sind meine Daten sicher?", "Kontodaten werden sicher zur Authentifizierung gespeichert. Wörter und Geschichten liegen auf Ihrem Gerät, mit optionalem Server-Cache."],
+      price: ["Was kostet Bukwa?", "Bukwa ist kostenlos. KI-Generierung hat großzügige Limits mit optionalen Plänen für Vielnutzer."]
+    }},
+  it: { name: "Italiano",
+    navDownload: "Scarica", eyebrow: "Storie IA · 34 lingue",
+    heroTitle: "Impara le lingue attraverso le storie",
+    heroSubtitle: "Storie personalizzate generate dall’IA basate sul tuo vocabolario. Leggi, tocca, ricorda — al tuo livello.",
+    heroCta1: "Scarica l’app", heroCta2: "Scopri di più",
+    featuresTitle: "Perché Bukwa",
+    featuresSub: "Tutto quello che ti serve per leggere, imparare e ricordare una nuova lingua",
+    f1Title: "Storie IA", f1Text: "Brevi storie personalizzate per il tuo livello e i tuoi interessi.",
+    f2Title: "Il tuo dizionario", f2Text: "Crea la tua lista di parole e vedile usate nel contesto reale.",
+    f3Title: "Ripetizione dilazionata", f3Text: "L’algoritmo SM-2 pianifica le revisioni al momento giusto.",
+    f4Title: "34 lingue", f4Text: "Dallo spagnolo al giapponese — scegli la tua lingua.",
+    f5Title: "Flashcard", f5Text: "Esercita il tuo vocabolario con sessioni rapide e mirate di flashcard.",
+    s1Title: "Storie create per te",
+    s1Text1: "Ogni storia è generata attorno alle parole che stai imparando, al livello CEFR che scegli.",
+    s1Text2: "Tocca una parola per vederne la traduzione e aggiungerla al dizionario.",
+    s2Title: "La tua biblioteca personale di parole",
+    s2Text1: "Aggiungi parole manualmente o generale in blocco con l’IA. Il dizionario alimenta ogni nuova storia.",
+    s2Text2: "La ripetizione dilazionata mantiene fresco il tuo vocabolario.",
+    s3Title: "Esercitati con le flashcard", s3Text1: "Sessioni brevi e mirate ti aiutano a fissare le parole che stai imparando.", s3Text2: "Insieme alla ripetizione dilazionata, ogni sessione propone le parole giuste al momento giusto.",
+    faqTitle: "Domande frequenti", faqSub: "Risposte rapide su Bukwa",
+    ctaTitle: "Inizia a leggere in una nuova lingua", ctaSub: "Scarica Bukwa e trasforma il tuo vocabolario in storie.",
+    ctaBtn: "Scarica su App Store",
+    footerTagline: "Impara le lingue tramite storie personalizzate dall’IA.",
+    footerProduct: "Prodotto", footerFeatures: "Funzioni", footerDownload: "Scarica",
+    footerSupport: "Supporto", footerFAQ: "FAQ", footerContact: "Contatti",
+    footerLegal: "Legale", footerTerms: "Termini", footerPrivacy: "Privacy",
+    copy: "Bukwa © 2026 · Tutti i diritti riservati",
+    faq: {
+      what: ["Cos’è Bukwa?", "Bukwa è un’app iOS che ti aiuta a imparare le lingue tramite storie personalizzate generate dall’IA basate sul tuo vocabolario."],
+      how: ["Come funziona?", "Aggiungi parole, scegli un livello CEFR e Bukwa genera una storia breve che le usa in contesto naturale."],
+      level: ["Posso scegliere il mio livello?", "Sì — ogni storia chiede un livello CEFR (A1–C2) e ricorda l’ultima scelta."],
+      dict: ["Posso usare più dizionari?", "Ogni storia usa un dizionario. Il supporto multi-dizionario è in roadmap."],
+      secure: ["I miei dati sono al sicuro?", "I dati dell’account sono archiviati in sicurezza per l’autenticazione. Parole e storie risiedono sul dispositivo."],
+      price: ["Quanto costa Bukwa?", "Bukwa è gratis. La generazione IA ha limiti generosi con piani opzionali."]
+    }},
+  pl: { name: "Polski",
+    navDownload: "Pobierz", eyebrow: "Historie AI · 34 języki",
+    heroTitle: "Ucz się języków przez historie",
+    heroSubtitle: "Spersonalizowane historie AI tworzone wokół Twojego słownika. Czytaj, dotykaj, zapamiętuj — na swoim poziomie.",
+    heroCta1: "Pobierz aplikację", heroCta2: "Dowiedz się więcej",
+    featuresTitle: "Dlaczego Bukwa",
+    featuresSub: "Wszystko, czego potrzebujesz, by czytać i zapamiętywać nowy język",
+    f1Title: "Historie AI", f1Text: "Krótkie spersonalizowane historie pod Twój poziom i zainteresowania.",
+    f2Title: "Twój słownik", f2Text: "Twórz własną listę słów i widź je w prawdziwym kontekście.",
+    f3Title: "Powtórka rozłożona", f3Text: "Algorytm SM-2 planuje powtórki w optymalnym momencie.",
+    f4Title: "34 języki", f4Text: "Od hiszpańskiego po japoński — wybierz swój język.",
+    f5Title: "Fiszki", f5Text: "Ćwicz słownictwo w szybkich, skupionych sesjach z fiszkami.",
+    s1Title: "Historie stworzone dla Ciebie",
+    s1Text1: "Każda historia jest budowana wokół słów, których się uczysz, na wybranym poziomie CEFR.",
+    s1Text2: "Dotknij słowa, by zobaczyć tłumaczenie i dodać je do słownika jednym dotknięciem.",
+    s2Title: "Twoja osobista biblioteka słów",
+    s2Text1: "Dodawaj słowa ręcznie lub generuj paczkę przez AI. Twój słownik zasila każdą nową historię.",
+    s2Text2: "Powtórki rozłożone w czasie utrzymują słownictwo świeże.",
+    s3Title: "Ćwicz z fiszkami", s3Text1: "Krótkie, skupione sesje z fiszkami pomagają utrwalić słowa, których się uczysz.", s3Text2: "W połączeniu z powtórką rozłożoną w czasie każda sesja podsuwa właściwe słowa we właściwym momencie.",
+    faqTitle: "Najczęściej zadawane pytania", faqSub: "Krótkie odpowiedzi o Bukwie",
+    ctaTitle: "Zacznij czytać w nowym języku", ctaSub: "Pobierz Bukwę i zamień słownik w historie.",
+    ctaBtn: "Pobierz z App Store",
+    footerTagline: "Ucz się języków przez spersonalizowane historie AI.",
+    footerProduct: "Produkt", footerFeatures: "Funkcje", footerDownload: "Pobierz",
+    footerSupport: "Wsparcie", footerFAQ: "FAQ", footerContact: "Kontakt",
+    footerLegal: "Prawne", footerTerms: "Warunki", footerPrivacy: "Prywatność",
+    copy: "Bukwa © 2026 · Wszelkie prawa zastrzeżone",
+    faq: {
+      what: ["Czym jest Bukwa?", "Bukwa to aplikacja iOS pomagająca uczyć się języków przez spersonalizowane historie AI."],
+      how: ["Jak to działa?", "Dodaj słowa, wybierz poziom CEFR, a Bukwa wygeneruje krótką historię używającą tych słów w naturalnym kontekście."],
+      level: ["Czy mogę wybrać poziom?", "Tak — każda historia pyta o poziom CEFR (A1–C2) i pamięta ostatni wybór."],
+      dict: ["Czy mogę użyć kilku słowników?", "Każda historia używa jednego słownika. Wsparcie wielu słowników jest w planach."],
+      secure: ["Czy moje dane są bezpieczne?", "Dane konta są bezpieczne. Słowa i historie są na Twoim urządzeniu z opcjonalnym cache na serwerach."],
+      price: ["Ile kosztuje Bukwa?", "Bukwa jest darmowa. Generowanie AI ma hojne limity z opcjonalnymi planami."]
+    }},
+  ru: { name: "Русский",
+    navDownload: "Скачать", eyebrow: "ИИ-истории · 34 языка",
+    heroTitle: "Изучайте языки через истории",
+    heroSubtitle: "Персонализированные истории, созданные ИИ вокруг вашего словаря. Читайте, касайтесь, запоминайте — на вашем уровне.",
+    heroCta1: "Скачать приложение", heroCta2: "Узнать больше",
+    featuresTitle: "Почему Bukwa",
+    featuresSub: "Всё, что нужно, чтобы читать, учить и запоминать новый язык",
+    f1Title: "ИИ-истории", f1Text: "Короткие персонализированные истории под ваш уровень и интересы.",
+    f2Title: "Ваш словарь", f2Text: "Создавайте список слов и видите их в реальном контексте.",
+    f3Title: "Интервальное повторение", f3Text: "Алгоритм SM-2 планирует повторения в нужный момент.",
+    f4Title: "34 языка", f4Text: "От испанского до японского — выберите любой язык и начинайте читать.",
+    f5Title: "Карточки", f5Text: "Тренируйте словарь в быстрых сфокусированных сессиях с карточками.",
+    s1Title: "Истории, созданные для вас",
+    s1Text1: "Каждая история строится вокруг слов, которые вы изучаете, на выбранном уровне CEFR.",
+    s1Text2: "Нажмите на слово в тексте, чтобы увидеть перевод и добавить его в словарь одним касанием.",
+    s2Title: "Ваша личная библиотека слов",
+    s2Text1: "Добавляйте слова вручную или генерируйте пачкой через ИИ. Ваш словарь — основа каждой новой истории.",
+    s2Text2: "Интервальные повторения держат словарь свежим без лишних усилий.",
+    s3Title: "Тренируйтесь с карточками", s3Text1: "Короткие сфокусированные сессии с карточками помогают закрепить изучаемые слова.", s3Text2: "Вместе с интервальным повторением каждая сессия подбрасывает нужные слова в нужный момент.",
+    faqTitle: "Часто задаваемые вопросы", faqSub: "Короткие ответы про Bukwa",
+    ctaTitle: "Начните читать на новом языке", ctaSub: "Скачайте Bukwa и превратите свой словарь в истории.",
+    ctaBtn: "Скачать в App Store",
+    footerTagline: "Изучайте языки через персонализированные ИИ-истории.",
+    footerProduct: "Продукт", footerFeatures: "Возможности", footerDownload: "Скачать",
+    footerSupport: "Поддержка", footerFAQ: "FAQ", footerContact: "Контакты",
+    footerLegal: "Юридическое", footerTerms: "Условия", footerPrivacy: "Приватность",
+    copy: "Bukwa © 2026 · Все права защищены",
+    faq: {
+      what: ["Что такое Bukwa?", "Bukwa — это iOS-приложение, которое помогает изучать языки через персонализированные истории, созданные ИИ вокруг вашего словаря."],
+      how: ["Как это работает?", "Добавьте слова в словарь, выберите уровень CEFR, и Bukwa сгенерирует короткую историю, которая использует эти слова в естественном контексте."],
+      level: ["Можно ли выбрать уровень?", "Да — каждая история спрашивает уровень CEFR (A1–C2) и запоминает последний выбор."],
+      dict: ["Можно использовать несколько словарей?", "Одна история использует один словарь. Поддержка нескольких словарей в планах."],
+      secure: ["Мои данные в безопасности?", "Данные аккаунта надёжно хранятся для авторизации. Слова и истории — на вашем устройстве, с опциональным кешем на серверах для ускорения."],
+      price: ["Сколько стоит Bukwa?", "Bukwa бесплатна. У ИИ-генерации щедрые лимиты, есть опциональные планы для активных пользователей."]
+    }},
+  es: { name: "Español",
+    navDownload: "Descargar", eyebrow: "Historias IA · 34 idiomas",
+    heroTitle: "Aprende idiomas a través de historias",
+    heroSubtitle: "Historias personalizadas generadas por IA en torno a tu propio vocabulario. Lee, toca y recuerda — a tu nivel.",
+    heroCta1: "Descargar app", heroCta2: "Saber más",
+    featuresTitle: "Por qué Bukwa",
+    featuresSub: "Todo lo que necesitas para leer, aprender y recordar un nuevo idioma",
+    f1Title: "Historias IA", f1Text: "Historias breves personalizadas para tu nivel e intereses.",
+    f2Title: "Tu diccionario", f2Text: "Crea tu lista de palabras y velas en contexto real.",
+    f3Title: "Repetición espaciada", f3Text: "El algoritmo SM-2 programa los repasos en el momento justo.",
+    f4Title: "34 idiomas", f4Text: "Del español al japonés — elige tu idioma y empieza a leer.",
+    f5Title: "Tarjetas", f5Text: "Practica tu vocabulario con sesiones rápidas y enfocadas de tarjetas.",
+    s1Title: "Historias hechas para ti",
+    s1Text1: "Cada historia se genera en torno a las palabras que estás aprendiendo, al nivel CEFR que elijas.",
+    s1Text2: "Toca una palabra en el texto para ver su traducción y añadirla al diccionario.",
+    s2Title: "Tu biblioteca personal de palabras",
+    s2Text1: "Añade palabras manualmente o genera un lote con IA. Tu diccionario alimenta cada nueva historia.",
+    s2Text2: "La repetición espaciada mantiene tu vocabulario fresco sin esfuerzo.",
+    s3Title: "Practica con tarjetas", s3Text1: "Sesiones rápidas y enfocadas con tarjetas te ayudan a fijar las palabras que estás aprendiendo.", s3Text2: "Combinado con la repetición espaciada, cada sesión te trae las palabras correctas en el momento justo.",
+    faqTitle: "Preguntas frecuentes", faqSub: "Respuestas rápidas sobre Bukwa",
+    ctaTitle: "Empieza a leer en un nuevo idioma", ctaSub: "Descarga Bukwa y convierte tu vocabulario en historias.",
+    ctaBtn: "Descargar en App Store",
+    footerTagline: "Aprende idiomas con historias personalizadas por IA.",
+    footerProduct: "Producto", footerFeatures: "Funciones", footerDownload: "Descargar",
+    footerSupport: "Soporte", footerFAQ: "FAQ", footerContact: "Contacto",
+    footerLegal: "Legal", footerTerms: "Términos", footerPrivacy: "Privacidad",
+    copy: "Bukwa © 2026 · Todos los derechos reservados",
+    faq: {
+      what: ["¿Qué es Bukwa?", "Bukwa es una app de iOS que te ayuda a aprender idiomas mediante historias personalizadas generadas por IA basadas en tu vocabulario."],
+      how: ["¿Cómo funciona?", "Añade palabras, elige un nivel CEFR y Bukwa generará una historia que las usa en contexto natural."],
+      level: ["¿Puedo elegir mi nivel?", "Sí — cada historia pregunta el nivel CEFR (A1–C2) y recuerda tu última elección."],
+      dict: ["¿Puedo usar varios diccionarios?", "Cada historia usa un diccionario. El soporte multi-diccionario está en el roadmap."],
+      secure: ["¿Mis datos están seguros?", "Los datos de cuenta se guardan con seguridad. Las palabras e historias residen en tu dispositivo con caché opcional en servidores."],
+      price: ["¿Cuánto cuesta Bukwa?", "Bukwa es gratis. La generación IA tiene límites generosos con planes opcionales."]
+    }},
+  ja: { name: "日本語",
+    navDownload: "ダウンロード", eyebrow: "AI 物語 · 34 言語",
+    heroTitle: "物語で言語を学ぶ",
+    heroSubtitle: "あなたの語彙に基づいた、AI 生成のパーソナライズされた物語。読み、タップし、記憶する — あなたのレベルで。",
+    heroCta1: "アプリをダウンロード", heroCta2: "詳しく見る",
+    featuresTitle: "Bukwa を選ぶ理由",
+    featuresSub: "新しい言語を読み、学び、覚えるのに必要なすべて",
+    f1Title: "AI 物語", f1Text: "あなたのレベルと興味に合わせた短い物語。",
+    f2Title: "あなたの辞書", f2Text: "個人の単語リストを作り、実際の文脈で見ることができます。",
+    f3Title: "間隔反復", f3Text: "SM-2 アルゴリズムが最適なタイミングで復習を予定します。",
+    f4Title: "34 言語", f4Text: "スペイン語から日本語まで — 好きな言語を選んで始めましょう。",
+    f5Title: "フラッシュカード", f5Text: "短く集中したフラッシュカード セッションで語彙を練習。",
+    s1Title: "あなたのために作られた物語",
+    s1Text1: "すべての物語は、あなたが選んだ CEFR レベルで、学習中の単語を中心に生成されます。",
+    s1Text2: "テキスト内の単語をタップして翻訳を見て、ワンタップで辞書に追加できます。",
+    s2Title: "あなたの個人単語ライブラリ",
+    s2Text1: "単語を手動で追加するか、AI で一括生成。辞書が新しい物語の元になります。",
+    s2Text2: "間隔反復で語彙を最小限の努力で新鮮に保ちます。",
+    s3Title: "フラッシュカードで練習", s3Text1: "短く集中したフラッシュカードのセッションで、学習中の単語をしっかり定着させます。", s3Text2: "間隔反復と組み合わせることで、正しい単語が正しいタイミングで出題されます。",
+    faqTitle: "よくある質問", faqSub: "Bukwa についての簡単な回答",
+    ctaTitle: "新しい言語で読み始めよう", ctaSub: "Bukwa をダウンロードして語彙を物語に変えましょう。",
+    ctaBtn: "App Store でダウンロード",
+    footerTagline: "パーソナライズされた AI 物語で言語を学ぶ。",
+    footerProduct: "製品", footerFeatures: "機能", footerDownload: "ダウンロード",
+    footerSupport: "サポート", footerFAQ: "FAQ", footerContact: "お問い合わせ",
+    footerLegal: "法的", footerTerms: "利用規約", footerPrivacy: "プライバシー",
+    copy: "Bukwa © 2026 · All rights reserved",
+    faq: {
+      what: ["Bukwa とは？", "Bukwa は、あなたの語彙に基づいた AI 生成のパーソナライズされた物語で言語学習を助ける iOS アプリです。"],
+      how: ["どのように動作しますか？", "単語を辞書に追加し、CEFR レベルを選ぶと、Bukwa がそれらを自然な文脈で使った短い物語を生成します。"],
+      level: ["言語レベルを選べますか？", "はい — すべての物語が CEFR レベル（A1–C2）を尋ね、最後の選択を記憶します。"],
+      dict: ["複数の辞書を使えますか？", "1 つの物語には 1 つの辞書を使います。複数辞書対応は予定中です。"],
+      secure: ["データは安全ですか？", "アカウントデータは認証のために安全に保存されます。単語と物語はデバイス上にあり、高速化のため任意でサーバーにキャッシュされます。"],
+      price: ["Bukwa の料金は？", "Bukwa は無料でダウンロードできます。AI 生成には十分な上限があり、オプションのプランもあります。"]
+    }},
+  zh: { name: "中文",
+    navDownload: "下载", eyebrow: "AI 故事 · 34 种语言",
+    heroTitle: "通过故事学习语言",
+    heroSubtitle: "围绕您自己的词汇生成的个性化 AI 故事。阅读、点击、记忆 — 在您自己的水平上。",
+    heroCta1: "下载应用", heroCta2: "了解更多",
+    featuresTitle: "为什么选择 Bukwa",
+    featuresSub: "阅读、学习和记忆新语言所需的一切",
+    f1Title: "AI 故事", f1Text: "为您的水平和兴趣量身定制的短篇故事。",
+    f2Title: "您的词典", f2Text: "建立个人单词表，并在真实语境中看到它们。",
+    f3Title: "间隔重复", f3Text: "SM-2 算法在最佳时机安排复习。",
+    f4Title: "34 种语言", f4Text: "从西班牙语到日语 — 选择您的语言开始阅读。",
+    f5Title: "闪卡", f5Text: "通过快速而专注的闪卡练习您的词汇。",
+    s1Title: "为您打造的故事",
+    s1Text1: "每个故事都围绕您正在学习的单词生成，使用您选择的 CEFR 等级。",
+    s1Text2: "点击文本中的任何单词查看翻译，一键添加到词典。",
+    s2Title: "您的个人词汇库",
+    s2Text1: "手动添加单词或使用 AI 批量生成。您的词典是每个新故事的来源。",
+    s2Text2: "间隔重复让您的词汇以最少的努力保持新鲜。",
+    s3Title: "用闪卡练习", s3Text1: "短而专注的闪卡练习帮助您牢记正在学习的单词。", s3Text2: "结合间隔重复，每次练习都会在合适的时间呈现合适的单词。",
+    faqTitle: "常见问题", faqSub: "关于 Bukwa 的快速解答",
+    ctaTitle: "用新语言开始阅读", ctaSub: "下载 Bukwa，把您的词汇变成故事。",
+    ctaBtn: "在 App Store 下载",
+    footerTagline: "通过个性化 AI 故事学习语言。",
+    footerProduct: "产品", footerFeatures: "功能", footerDownload: "下载",
+    footerSupport: "支持", footerFAQ: "FAQ", footerContact: "联系",
+    footerLegal: "法律", footerTerms: "条款", footerPrivacy: "隐私",
+    copy: "Bukwa © 2026 · 保留所有权利",
+    faq: {
+      what: ["什么是 Bukwa？", "Bukwa 是一款 iOS 应用，通过围绕您词汇生成的个性化 AI 故事帮助您学习语言。"],
+      how: ["它如何工作？", "将单词添加到词典，选择 CEFR 等级，Bukwa 将生成一个在自然语境中使用这些单词的短故事。"],
+      level: ["可以选择语言等级吗？", "可以 — 每个故事都会询问 CEFR 等级（A1–C2）并记住您的上次选择。"],
+      dict: ["可以使用多个词典吗？", "每个故事使用一个词典。多词典支持已在规划中。"],
+      secure: ["我的数据安全吗？", "账户数据安全存储以用于身份验证。单词和故事保存在您的设备上，可选缓存在服务器上以加快速度。"],
+      price: ["Bukwa 多少钱？", "Bukwa 免费下载。AI 生成有充足的额度，并提供可选套餐。"]
+    }}
+};
+
+const LANG_CODES = ["en","ua","cs","fr","de","it","pl","ru","es","ja","zh"];
+
+function getLangFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const code = (params.get("lang") || "").toLowerCase();
+  return LANGS[code] ? code : "en";
+}
+function setUrlLang(code) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("lang", code);
+  window.history.replaceState({}, "", url);
+}
+function render(code) {
+  const data = LANGS[code];
+  document.documentElement.lang = code;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (data[key]) el.textContent = data[key];
+  });
+  document.querySelectorAll("[data-screen]").forEach(el => {
+    el.src = `images/${code}/${el.getAttribute("data-screen")}`;
+  });
+  const faq = document.getElementById("faq");
+  faq.innerHTML = "";
+  FAQ_KEYS.forEach(k => {
+    const [q, a] = data.faq[k];
+    const d = document.createElement("details");
+    const s = document.createElement("summary");
+    s.textContent = q;
+    const p = document.createElement("p");
+    p.textContent = a;
+    d.appendChild(s); d.appendChild(p);
+    faq.appendChild(d);
+  });
+}
+
+const select = document.getElementById("langSelect");
+LANG_CODES.forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c;
+  opt.textContent = LANGS[c].name;
+  select.appendChild(opt);
+});
+
+const initial = getLangFromUrl();
+select.value = initial;
+render(initial);
+
+select.addEventListener("change", e => {
+  const code = e.target.value;
+  setUrlLang(code);
+  render(code);
+});
+</script>
+</body>
+</html>
